@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Розподіл — Офлайн</title>
+  <style>
+    :root {
+      --bg: #171c20;
+      --surface: #20272c;
+      --surface-alt: #2a3339;
+      --field-bg: #1b2126;
+      --topbar-bg: #1c2227;
+      --man-drawer-bg: #182028;
+      --man-tile-bg: #232a34;
+      --man-tile-border: #5b7496;
+      --man-tile-text: #b7d3f7;
+      --man-tile-active-bg: #2b384a;
+      --man-tile-active-border: #8cb4eb;
+      --wk-checked-bg: #1c2e26;
+      --row-even: #20272c;
+      --slate: #3B444B;
+      --forest: #004225;
+      --deep-green: #013220;
+      --olive: #6B8E23;
+      --text: #f2d8c7;
+      --muted: #a6b3ba;
+      --placeholder: #7d8b94;
+      --border: #3B444B;
+      --accent: #966FD6;
+      --accent-hover: #835bc4;
+      --accent-soft: #292336;
+      --accent-text: #c9b2f0;
+      --gold-text: #F0DC82;
+      --peach-text: #FBCEB1;
+      --add-tile-bg: #1e2a26;
+      --add-tile-border: #6B8E23;
+      --add-tile-text: #ACE1AF;
+      --free-text: #ACE1AF;
+      --free-bg: #013220;
+      --free-border: #004225;
+      --busy-text: #F19CBB;
+      --busy-bg: #2e1d25;
+      --busy-border: #593646;
+      --danger: #F19CBB;
+      --danger-bg: #2e1d25;
+      --danger-border: #593646;
+      --primary-ink: #16131d;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(9, 12, 14, 0.38);
+    }
+
+    body[data-theme="light"] {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-alt: #eef2f5;
+      --field-bg: #f8fafb;
+      --topbar-bg: #ffffff;
+      --man-drawer-bg: #eff4f9;
+      --man-tile-bg: #e7eff8;
+      --man-tile-border: #7c9bc2;
+      --man-tile-text: #234166;
+      --man-tile-active-bg: #d7e6f7;
+      --man-tile-active-border: #4e79ad;
+      --wk-checked-bg: #e8f5ee;
+      --row-even: #f3f6f8;
+      --slate: #cbd5e1;
+      --forest: #86b99d;
+      --deep-green: #e7f4ec;
+      --olive: #5e8220;
+      --text: #1c242b;
+      --muted: #52606d;
+      --placeholder: #7b8794;
+      --border: #d5dde4;
+      --accent: #7a52c2;
+      --accent-hover: #6741ad;
+      --accent-soft: #efe9fa;
+      --accent-text: #4d2e8a;
+      --gold-text: #7c5800;
+      --peach-text: #2c3e50;
+      --add-tile-bg: #edf7f0;
+      --add-tile-border: #5e8220;
+      --add-tile-text: #1f5c39;
+      --free-text: #1b5e38;
+      --free-bg: #e6f4ec;
+      --free-border: #9bc9ae;
+      --busy-text: #9f274c;
+      --busy-bg: #fdebf0;
+      --busy-border: #e5a8ba;
+      --danger: #a61d45;
+      --danger-bg: #fdebf0;
+      --danger-border: #e3a7b8;
+      --primary-ink: #ffffff;
+      --shadow: 0 2px 10px rgba(24, 34, 46, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.35;
+      padding-bottom: 48px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--topbar-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    button.tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 1 0 auto;
+      text-align: center;
+    }
+
+    button.tab-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    button.tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .stats {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .stats::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      background: var(--deep-green);
+      border: 1px solid var(--forest);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--free-text);
+      white-space: nowrap;
+      flex: 1 0 auto;
+      text-align: center;
+    }
+
+    .pill strong {
+      color: var(--gold-text);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .footer-bar {
+      max-width: 960px;
+      margin: 4px auto 0;
+      padding: 0 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    button.theme-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button.theme-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--peach-text);
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    button.btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    button.btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      border-color: var(--accent);
+    }
+
+    button.btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    button.btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button.btn.active-toggle {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    button.btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--primary-ink);
+      font-weight: 700;
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.btn-danger {
+      border-color: var(--danger-border);
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 6px;
+    }
+
+    .tile {
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 9px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      color: var(--text);
+    }
+
+    .tile:hover {
+      border-color: var(--accent);
+    }
+
+    .tile.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .tile.man-toggle-tile {
+      background: var(--man-tile-bg);
+      border-color: var(--man-tile-border);
+      color: var(--man-tile-text);
+      font-size: 0.85rem;
+      letter-spacing: 0.3px;
+    }
+
+    .tile.man-toggle-tile.active {
+      background: var(--man-tile-active-bg);
+      border-color: var(--man-tile-active-border);
+      box-shadow: inset 0 0 0 1px var(--man-tile-active-border);
+    }
+
+    .tile.add-tile {
+      border-style: dashed;
+      background: var(--add-tile-bg);
+      border-color: var(--add-tile-border);
+      color: var(--add-tile-text);
+      font-size: 1.1rem;
+      line-height: 1.15;
+    }
+
+    .man-drawer {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--man-tile-border);
+      background: var(--man-drawer-bg);
+    }
+
+    .man-drawer.open {
+      display: block;
+    }
+
+    .man-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .man-drawer-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--man-tile-text);
+    }
+
+    .inline-add {
+      display: none;
+      gap: 6px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .inline-add.open {
+      display: flex;
+    }
+
+    .manage-staff-panel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--field-bg);
+    }
+
+    .manage-staff-panel.open {
+      display: flex;
+    }
+
+    .manage-staff-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .manage-staff-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .absent-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .absent-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .absent-item.is-absent {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .absent-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .manage-eq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 6px;
+    }
+
+    .staff-manage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      min-width: 0;
+    }
+
+    .staff-manage-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .input-sm {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-size: 0.86rem;
+      background: var(--field-bg);
+      color: var(--text);
+      outline: none;
+      flex: 1 1 160px;
+      min-width: 0;
+    }
+
+    .input-sm::placeholder {
+      color: var(--placeholder);
+    }
+
+    .input-sm:focus {
+      border-color: var(--accent);
+    }
+
+    .assign-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .assign-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    .assign-row {
+      display: grid;
+      grid-template-columns: 36px 74px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 9px;
+    }
+
+    .assign-num {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .eq-code {
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-align: center;
+      background: var(--deep-green);
+      border: 1px solid var(--forest);
+      border-radius: 7px;
+      padding: 6px 4px;
+      color: var(--gold-text);
+    }
+
+    button.picker-trigger {
+      appearance: none;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--field-bg);
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    button.picker-trigger:hover {
+      border-color: var(--accent);
+    }
+
+    button.picker-trigger.has-person {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .picker-arrow {
+      font-size: 0.75rem;
+      opacity: 0.75;
+      flex-shrink: 0;
+    }
+
+    .picker-panel {
+      display: none;
+      padding: 8px;
+      border-top: 1px solid var(--border);
+      background: var(--field-bg);
+    }
+
+    .picker-panel.open {
+      display: block;
+    }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    button.person-chip {
+      appearance: none;
+      border: 1.5px solid var(--free-border);
+      background: var(--free-bg);
+      color: var(--free-text);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    button.person-chip.is-busy {
+      border-color: var(--busy-border);
+      background: var(--busy-bg);
+      color: var(--busy-text);
+    }
+
+    button.person-chip.is-current {
+      box-shadow: 0 0 0 1.5px var(--accent);
+      outline: 1.5px solid var(--accent);
+    }
+
+    button.person-chip:active {
+      transform: scale(0.98);
+    }
+
+    .btn-mini {
+      padding: 6px 9px;
+      font-size: 0.8rem;
+      border-radius: 7px;
+    }
+
+    .weekend-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .weekend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-alt);
+      user-select: none;
+    }
+
+    .weekend-item.checked {
+      background: var(--wk-checked-bg);
+      border-color: var(--olive);
+    }
+
+    .weekend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .weekend-left input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .weekend-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
+    .weekend-code-input {
+      width: 82px;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: center;
+      background: var(--field-bg);
+      color: var(--gold-text);
+      flex-shrink: 0;
+    }
+
+    .weekend-code-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .weekend-add-footer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .title-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .title-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .title-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--field-bg);
+      outline: none;
+    }
+
+    .title-input::placeholder {
+      color: var(--placeholder);
+    }
+
+    .title-input:focus {
+      border-color: var(--accent);
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 18px 10px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      background: var(--field-bg);
+    }
+
+    .bottom-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .weekend-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .table-wrap {
+      display: none;
+      margin-top: 12px;
+      overflow-x: auto;
+    }
+
+    .table-wrap.open {
+      display: block;
+    }
+
+    .table-wrap.always-visible {
+      display: block;
+      margin-top: 0;
+    }
+
+    .custom-table-heading {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--accent-text);
+      text-align: center;
+    }
+
+    table.dist-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--field-bg);
+      font-size: 0.9rem;
+    }
+
+    table.dist-table th,
+    table.dist-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      color: var(--text);
+    }
+
+    table.dist-table th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--peach-text);
+      text-align: center;
+    }
+
+    table.dist-table tr:nth-child(even) td {
+      background: var(--row-even);
+    }
+
+    table.dist-table td.num-col,
+    table.dist-table th.num-col {
+      width: 48px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    table.dist-table.eq-table td:nth-child(2) {
+      width: 110px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--gold-text);
+    }
+
+    table.dist-table.wk-table td:last-child {
+      width: 135px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--gold-text);
+    }
+
+    table.dist-table.other-all-table td:nth-child(2) {
+      width: 155px;
+    }
+
+    table.dist-table.other-sel-table td:nth-child(3) {
+      width: 120px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--gold-text);
+    }
+
+    table.dist-table.other-sel-table td:nth-child(4) {
+      width: 135px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--free-text);
+    }
+
+    table.dist-table.workers-table td:nth-child(3) {
+      width: 120px;
+      text-align: center;
+    }
+
+    table.dist-table.workers-table td:last-child,
+    table.dist-table.workers-table th:last-child {
+      width: 50px;
+      text-align: center;
+    }
+
+    .other-select-cell {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    select.other-select {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 6px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    select.other-select:focus {
+      border-color: var(--accent);
+    }
+
+    select.other-select.has-choice {
+      border-color: var(--olive);
+      background: var(--deep-green);
+      color: var(--free-text);
+    }
+
+    .options-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .opt-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--peach-text);
+    }
+
+    .opt-tag button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    .opt-tag button:hover {
+      color: var(--danger);
+    }
+
+    .add-option-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent-text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      button.tab-btn {
+        padding: 6px 8px;
+        font-size: 0.76rem;
+      }
+
+      .pill {
+        padding: 4px 7px;
+        font-size: 0.71rem;
+      }
+
+      .tiles-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+
+      .assign-row {
+        grid-template-columns: 28px 58px 1fr auto;
+        gap: 6px;
+        padding: 6px 7px;
+      }
+
+      button.person-chip {
+        font-size: 0.78rem;
+        padding: 7px 6px;
+      }
+
+      .weekend-list,
+      .absent-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .bottom-actions,
+      .weekend-actions {
+        grid-template-columns: 1fr;
+      }
+
+      table.dist-table th,
+      table.dist-table td {
+        padding: 7px 6px;
+        font-size: 0.82rem;
+      }
+
+      table.dist-table td.num-col,
+      table.dist-table th.num-col {
+        width: 36px;
+      }
+
+      table.dist-table.other-all-table td:nth-child(2) {
+        width: 132px;
+      }
+
+      table.dist-table.workers-table td:nth-child(3) {
+        width: 96px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="tabs-nav" aria-label="Вкладки">
+        <button type="button" class="tab-btn active" id="tabBtnDist">Розподіл</button>
+        <button type="button" class="tab-btn" id="tabBtnWeekend">Робота в вихідні</button>
+        <button type="button" class="tab-btn" id="tabBtnOther">Інше</button>
+        <button type="button" class="tab-btn" id="tabBtnWorkers">Працівники</button>
+      </nav>
+      <div class="stats">
+        <div class="pill">Обрано: <strong id="statEq">0</strong></div>
+        <div class="pill">Доступно: <strong id="statAvailable">0</strong></div>
+        <div class="pill">Вихідні: <strong id="statWeekend">0</strong></div>
+        <div class="pill">Працівники: <strong id="statWorkers">0</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ВКЛАДКА 1: РОЗПОДІЛ -->
+    <div class="tab-pane active" id="tab-dist">
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">Обладнання</h2>
+          <div class="actions-row">
+            <button type="button" class="btn" id="btnAllEq">Всі</button>
+            <button type="button" class="btn" id="btnNoneEq">Очистити вибір</button>
+            <button type="button" class="btn" id="btnToggleManageEq">Список обладнання</button>
+          </div>
+        </div>
+
+        <div class="manage-staff-panel" id="manageEqPanel">
+          <div class="manage-staff-head">
+            <span class="manage-staff-hint">Натисніть «×», щоб видалити обладнання зі списку</span>
+            <button type="button" class="btn btn-mini" id="btnResetDefaultEq">Скинути до базового списку</button>
+          </div>
+          <div class="manage-eq-grid" id="manageEqGrid"></div>
+        </div>
+
+        <div class="tiles-grid" id="tilesGrid"></div>
+
+        <div class="man-drawer" id="manDrawer">
+          <div class="man-drawer-head">
+            <span class="man-drawer-title">Обладнання MAN (суміжний проєкт)</span>
+            <div class="actions-row">
+              <button type="button" class="btn btn-mini" id="btnManSelectAll">Обрати всі MAN</button>
+              <button type="button" class="btn btn-mini" id="btnManClear">Зняти MAN</button>
+            </div>
+          </div>
+          <div class="tiles-grid" id="manTilesGrid"></div>
+        </div>
+
+        <div class="inline-add" id="addEqForm">
+          <input type="text" class="input-sm" id="newEqInput" placeholder="Номер / назва (напр. 120)" />
+          <button type="button" class="btn btn-primary" id="btnSaveEq">Додати обладнання</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">Розподіл</h2>
+          <div class="actions-row">
+            <button type="button" class="btn" id="btnToggleAbsent">Відсутні</button>
+            <button type="button" class="btn btn-danger" id="btnClearAssign">Зняти всіх</button>
+          </div>
+        </div>
+
+        <div class="manage-staff-panel" id="absentPanel">
+          <div class="manage-staff-head">
+            <span class="manage-staff-hint" id="absentHint">Позначте відсутніх — їх буде приховано з вибору</span>
+            <button type="button" class="btn btn-mini" id="btnClearAbsent">Повернути всіх</button>
+          </div>
+          <div class="absent-grid" id="absentGrid"></div>
+        </div>
+
+        <div class="assign-list" id="assignList"></div>
+      </section>
+
+      <section class="card">
+        <div class="title-field">
+          <label for="distTitleInput" class="title-label">Назва заголовка таблиці</label>
+          <input type="text" class="title-input" id="distTitleInput" placeholder="Наприклад: Розподіл Komax" />
+        </div>
+
+        <div class="bottom-actions">
+          <button type="button" class="btn btn-primary" id="btnShowDistTable">Показати таблицю</button>
+          <button type="button" class="btn" id="btnDownloadDistTable">Завантажити PNG</button>
+        </div>
+
+        <div style="margin-top: 8px;">
+          <button type="button" class="btn btn-danger" style="width: 100%;" id="btnResetAll">Очистити все</button>
+        </div>
+
+        <div class="table-wrap" id="distTableWrap"></div>
+      </section>
+    </div>
+
+    <!-- ВКЛАДКА 2: РОБОТА В ВИХІДНІ -->
+    <div class="tab-pane" id="tab-weekend">
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">Оператори</h2>
+          <div class="actions-row">
+            <button type="button" class="btn" id="btnWeekendSelectAll">Обрати всіх</button>
+            <button type="button" class="btn btn-danger" id="btnWeekendClear">Зняти позначки</button>
+          </div>
+        </div>
+
+        <div class="weekend-list" id="weekendList"></div>
+
+        <div class="weekend-add-footer">
+          <div class="actions-row">
+            <button type="button" class="btn" id="btnToggleWeekendAdd">+ Додати оператора</button>
+          </div>
+          <div class="inline-add" id="addWeekendPersonForm">
+            <input type="text" class="input-sm" id="wkPersonName" placeholder="Прізвище Ім'я" />
+            <input type="text" class="input-sm" id="wkPersonCode" placeholder="Персональний (кол. C)" />
+            <button type="button" class="btn btn-primary" id="btnSaveWkPerson">Додати</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="title-field">
+          <label for="weekendTitleInput" class="title-label">Назва заголовка таблиці</label>
+          <input type="text" class="title-input" id="weekendTitleInput" value="Робота в вихідні" />
+        </div>
+
+        <div class="weekend-actions">
+          <button type="button" class="btn btn-primary" id="btnShowWeekendTable">Показати таблицю</button>
+          <button type="button" class="btn" id="btnDownloadWeekendTable">Завантажити PNG</button>
+        </div>
+
+        <div class="table-wrap" id="weekendTableWrap"></div>
+      </section>
+    </div>
+
+    <!-- ВКЛАДКА 3: ІНШЕ -->
+    <div class="tab-pane" id="tab-other">
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">Опції вибору в 2-й колонці</h2>
+          <button type="button" class="btn btn-danger" id="btnClearOtherSelections">Очистити вибір</button>
+        </div>
+
+        <div class="options-bar" id="otherOptionsBar"></div>
+
+        <div class="add-option-row">
+          <input type="text" class="input-sm" id="newOtherOptionInput" placeholder="Новий варіант вибору" />
+          <button type="button" class="btn btn-primary" id="btnAddOtherOption">+ Додати опцію</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="table-wrap always-visible" id="otherAllTableWrap"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">Обрані оператори</h2>
+        </div>
+
+        <div class="title-field">
+          <label for="otherTitleInput" class="title-label">Назва заголовка таблиці</label>
+          <input type="text" class="title-input" id="otherTitleInput" placeholder="Наприклад: Інше" />
+        </div>
+
+        <div class="actions-row" style="margin-bottom: 10px;">
+          <button type="button" class="btn" id="btnDownloadOtherTable">Завантажити PNG</button>
+        </div>
+
+        <div class="table-wrap always-visible" id="otherSelectedTableWrap"></div>
+      </section>
+    </div>
+
+    <!-- ВКЛАДКА 4: ПРАЦІВНИКИ -->
+    <div class="tab-pane" id="tab-workers">
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">Список операторів</h2>
+        </div>
+
+        <div class="table-wrap always-visible" id="workersTableWrap"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">Додати оператора</h2>
+          <button type="button" class="btn btn-mini" id="btnResetDefaultStaffWorkers">Скинути до базового списку</button>
+        </div>
+
+        <div class="inline-add open" id="addWorkerForm" style="margin-top: 0; margin-bottom: 0;">
+          <input type="text" class="input-sm" id="workerNameInput" placeholder="Прізвище Ім'я" />
+          <input type="text" class="input-sm" id="workerCodeInput" placeholder="Персональний номер" />
+          <button type="button" class="btn btn-primary" id="btnAddWorker">Додати</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer-bar">
+    <button type="button" class="theme-btn" id="btnToggleTheme" title="Перемкнути тему">☀ Денна тема</button>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      var BASE_STAFF = [
+        { id: 1, name: "Боднарук Василь", code: "429385" },
+        { id: 2, name: "Вітенко Василь", code: "429762" },
+        { id: 3, name: "Франків Світлана", code: "432195" },
+        { id: 4, name: "Іваночко Марія", code: "432216" },
+        { id: 5, name: "Савич Віта", code: "432388" },
+        { id: 6, name: "Рибчук Павло", code: "434278" },
+        { id: 7, name: "Шумило Марія", code: "435100" },
+        { id: 8, name: "Мельник Іванна", code: "435626" },
+        { id: 9, name: "Чупрей Наталія", code: "436173" },
+        { id: 10, name: "Данищук Анастасія", code: "436717" },
+        { id: 11, name: "Станко Вікторія-Емілія", code: "436726" },
+        { id: 12, name: "Іванич Богдан", code: "437512" },
+        { id: 13, name: "Шклярук Ольга", code: "437628" },
+        { id: 14, name: "Бойчук Вадим", code: "437651" },
+        { id: 15, name: "Тринога Вікторія", code: "437687" },
+        { id: 16, name: "Мельник Надія", code: "437746" },
+        { id: 17, name: "Ільків Данило", code: "437787" },
+        { id: 18, name: "Мазурик Віта", code: "437837" },
+        { id: 19, name: "Тихоліз Оксана", code: "438392" }
+      ];
+
+      var BASE_EQUIPMENT = [
+        "101", "102", "103", "104", "105",
+        "111", "115", "117", "118", "119",
+        "215", "218",
+        "303", "304", "305",
+        "702", "703", "704"
+      ];
+
+      var MAN_EQUIPMENT = [
+        "201", "202", "203", "204", "205", "206", "207", "208", "209",
+        "210", "211", "212", "213", "216", "217", "219", "220", "302"
+      ];
+
+      var STORAGE_KEY = "rozpodil_tabs_v22";
+      var memoryFallback = null;
+      var openPickerEq = null;
+      var isDistTableOpen = false;
+      var isWeekendTableOpen = false;
+      var isManDrawerOpen = false;
+      var isAbsentPanelOpen = false;
+
+      var db = {
+        theme: "dark",
+        equipment: BASE_EQUIPMENT.slice(),
+        staff: BASE_STAFF.map(function (s) { return { id: s.id, name: s.name, code: s.code }; }),
+        selected: [],
+        assignments: {},
+        absentIds: [],
+        distTitle: "",
+        weekendIds: [],
+        weekendTitle: "Робота в вихідні",
+        otherOptions: [],
+        otherSelections: {},
+        otherTitle: ""
+      };
+
+      function applyTheme() {
+        var isLight = db.theme === "light";
+        document.body.setAttribute("data-theme", isLight ? "light" : "dark");
+        var btn = document.getElementById("btnToggleTheme");
+        if (btn) {
+          btn.textContent = isLight ? "🌙 Нічна тема" : "☀ Денна тема";
+        }
+      }
+
+      function getAllKnownEquipment() {
+        var all = db.equipment.slice();
+        MAN_EQUIPMENT.forEach(function (m) {
+          if (all.indexOf(m) === -1) all.push(m);
+        });
+        return all;
+      }
+
+      function sortSelectedEquipment() {
+        var orderList = getAllKnownEquipment();
+        db.selected.sort(function (a, b) {
+          var ia = orderList.indexOf(a);
+          var ib = orderList.indexOf(b);
+          if (ia === -1 && ib === -1) return String(a).localeCompare(String(b));
+          if (ia === -1) return 1;
+          if (ib === -1) return -1;
+          return ia - ib;
+        });
+      }
+
+      function findDefaultCode(id, name) {
+        for (var i = 0; i < BASE_STAFF.length; i++) {
+          if (Number(BASE_STAFF[i].id) === Number(id) || BASE_STAFF[i].name === name) {
+            return BASE_STAFF[i].code;
+          }
+        }
+        return "";
+      }
+
+      function save() {
+        try {
+          var payload = JSON.stringify(db);
+          memoryFallback = payload;
+          if (window.localStorage) {
+            window.localStorage.setItem(STORAGE_KEY, payload);
+          }
+        } catch (err) {}
+      }
+
+      function load() {
+        try {
+          var raw = memoryFallback;
+          if (!raw && window.localStorage) {
+            raw = window.localStorage.getItem(STORAGE_KEY) ||
+                  window.localStorage.getItem("rozpodil_tabs_v21") ||
+                  window.localStorage.getItem("rozpodil_tabs_v20") ||
+                  window.localStorage.getItem("rozpodil_tabs_v19") ||
+                  window.localStorage.getItem("rozpodil_tabs_v18") ||
+                  window.localStorage.getItem("rozpodil_tabs_v17") ||
+                  window.localStorage.getItem("rozpodil_tabs_v16") ||
+                  window.localStorage.getItem("rozpodil_tabs_v15") ||
+                  window.localStorage.getItem("rozpodil_tabs_v14") ||
+                  window.localStorage.getItem("rozpodil_tabs_v13") ||
+                  window.localStorage.getItem("rozpodil_tabs_v12") ||
+                  window.localStorage.getItem("rozpodil_tabs_v11") ||
+                  window.localStorage.getItem("rozpodil_tabs_v10") ||
+                  window.localStorage.getItem("rozpodil_tabs_v9") ||
+                  window.localStorage.getItem("rozpodil_tabs_v8");
+          }
+          if (!raw) return;
+          var p = JSON.parse(raw);
+          if (p.theme === "light" || p.theme === "dark") {
+            db.theme = p.theme;
+          }
+          if (Array.isArray(p.equipment) && p.equipment.length) {
+            db.equipment = p.equipment.map(String).filter(function (eq) {
+              return MAN_EQUIPMENT.indexOf(eq) === -1;
+            });
+          }
+          var known = getAllKnownEquipment();
+          if (Array.isArray(p.staff) && p.staff.length) {
+            db.staff = p.staff.map(function (s) {
+              var loadedCode = s.code !== undefined ? String(s.code) : "";
+              if (!loadedCode) {
+                loadedCode = findDefaultCode(s.id, String(s.name));
+              }
+              return { id: Number(s.id), name: String(s.name), code: loadedCode };
+            });
+          }
+          if (Array.isArray(p.selected)) {
+            db.selected = p.selected.map(String).filter(function (x) {
+              return known.indexOf(x) !== -1;
+            });
+          }
+          if (p.assignments && typeof p.assignments === "object") {
+            db.assignments = p.assignments;
+          }
+          if (Array.isArray(p.absentIds)) {
+            db.absentIds = p.absentIds.map(Number);
+          }
+          if (typeof p.distTitle === "string") {
+            db.distTitle = p.distTitle;
+          }
+          if (Array.isArray(p.weekendIds)) {
+            db.weekendIds = p.weekendIds.map(Number);
+          }
+          if (typeof p.weekendTitle === "string") {
+            db.weekendTitle = p.weekendTitle;
+          }
+          if (Array.isArray(p.otherOptions)) {
+            db.otherOptions = p.otherOptions.map(String).filter(function (x) { return x.trim().length > 0; });
+          }
+          if (p.otherSelections && typeof p.otherSelections === "object") {
+            db.otherSelections = p.otherSelections;
+          }
+          if (typeof p.otherTitle === "string") {
+            db.otherTitle = p.otherTitle;
+          }
+        } catch (err) {}
+      }
+
+      var toastTimer = null;
+      function toast(msg) {
+        var el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.className = "toast show";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.className = "toast";
+        }, 2000);
+      }
+
+      function getPerson(id) {
+        var target = Number(id);
+        for (var i = 0; i < db.staff.length; i++) {
+          if (Number(db.staff[i].id) === target) return db.staff[i];
+        }
+        return null;
+      }
+
+      function isAbsent(id) {
+        return db.absentIds.indexOf(Number(id)) !== -1;
+      }
+
+      function getAvailableStaff() {
+        return db.staff.filter(function (p) {
+          return !isAbsent(p.id);
+        });
+      }
+
+      function pruneAbsentFromAssignments() {
+        Object.keys(db.assignments).forEach(function (eq) {
+          if (isAbsent(db.assignments[eq])) {
+            delete db.assignments[eq];
+          }
+        });
+      }
+
+      function deleteEquipmentItem(code) {
+        if (!window.confirm("Видалити обладнання «" + code + "»?")) {
+          return;
+        }
+
+        db.equipment = db.equipment.filter(function (eq) {
+          return eq !== code;
+        });
+        db.selected = db.selected.filter(function (eq) {
+          return eq !== code;
+        });
+        delete db.assignments[code];
+        if (openPickerEq === code) {
+          openPickerEq = null;
+        }
+
+        save();
+        renderAll();
+        toast("Видалено обладнання: " + code);
+      }
+
+      function resetToBaseEquipment() {
+        if (!window.confirm("Повернути базовий список обладнання?")) {
+          return;
+        }
+
+        db.equipment = BASE_EQUIPMENT.slice();
+        var known = getAllKnownEquipment();
+        db.selected = db.selected.filter(function (eq) {
+          return known.indexOf(eq) !== -1;
+        });
+        Object.keys(db.assignments).forEach(function (eq) {
+          if (known.indexOf(eq) === -1) {
+            delete db.assignments[eq];
+          }
+        });
+        if (openPickerEq && known.indexOf(openPickerEq) === -1) {
+          openPickerEq = null;
+        }
+
+        save();
+        renderAll();
+        toast("Базовий список обладнання відновлено");
+      }
+
+      function renderEqManagerGrid() {
+        var grid = document.getElementById("manageEqGrid");
+        if (!grid) return;
+        grid.innerHTML = "";
+
+        if (!db.equipment.length) {
+          grid.innerHTML = '<div class="empty-msg" style="grid-column:1/-1;">Список обладнання порожній.</div>';
+          return;
+        }
+
+        db.equipment.forEach(function (code) {
+          var row = document.createElement("div");
+          row.className = "staff-manage-row";
+
+          var nameEl = document.createElement("span");
+          nameEl.className = "staff-manage-name";
+          nameEl.textContent = code;
+          nameEl.style.color = "var(--gold-text)";
+
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger btn-mini";
+          delBtn.textContent = "×";
+          delBtn.title = "Видалити обладнання";
+          delBtn.onclick = function () {
+            deleteEquipmentItem(code);
+          };
+
+          row.appendChild(nameEl);
+          row.appendChild(delBtn);
+          grid.appendChild(row);
+        });
+      }
+
+      function deleteStaffMember(id) {
+        var target = Number(id);
+        var person = getPerson(target);
+        if (!person) return;
+
+        if (!window.confirm("Видалити оператора «" + person.name + "»?")) {
+          return;
+        }
+
+        db.staff = db.staff.filter(function (s) {
+          return Number(s.id) !== target;
+        });
+
+        Object.keys(db.assignments).forEach(function (eq) {
+          if (Number(db.assignments[eq]) === target) {
+            delete db.assignments[eq];
+          }
+        });
+
+        db.absentIds = db.absentIds.filter(function (aid) {
+          return Number(aid) !== target;
+        });
+
+        db.weekendIds = db.weekendIds.filter(function (wid) {
+          return Number(wid) !== target;
+        });
+
+        delete db.otherSelections[target];
+        delete db.otherSelections[String(target)];
+
+        save();
+        renderAll();
+        toast("Видалено: " + person.name);
+      }
+
+      function resetToBaseStaff() {
+        if (!window.confirm("Повернути базовий список із 19 операторів?")) {
+          return;
+        }
+
+        db.staff = BASE_STAFF.map(function (s) {
+          return { id: s.id, name: s.name, code: s.code };
+        });
+
+        var validIds = db.staff.map(function (s) { return Number(s.id); });
+
+        Object.keys(db.assignments).forEach(function (eq) {
+          if (validIds.indexOf(Number(db.assignments[eq])) === -1) {
+            delete db.assignments[eq];
+          }
+        });
+
+        db.absentIds = db.absentIds.filter(function (aid) {
+          return validIds.indexOf(Number(aid)) !== -1;
+        });
+
+        db.weekendIds = db.weekendIds.filter(function (wid) {
+          return validIds.indexOf(Number(wid)) !== -1;
+        });
+
+        Object.keys(db.otherSelections).forEach(function (sid) {
+          if (validIds.indexOf(Number(sid)) === -1) {
+            delete db.otherSelections[sid];
+          }
+        });
+
+        save();
+        renderAll();
+        toast("Базовий список операторів відновлено");
+      }
+
+      function renderAbsentPanel() {
+        var panel = document.getElementById("absentPanel");
+        var btn = document.getElementById("btnToggleAbsent");
+        var grid = document.getElementById("absentGrid");
+        var hint = document.getElementById("absentHint");
+        if (!panel || !btn || !grid) return;
+
+        var absentCount = db.absentIds.filter(function (id) { return Boolean(getPerson(id)); }).length;
+        btn.className = "btn" + (isAbsentPanelOpen || absentCount > 0 ? " active-toggle" : "");
+        btn.textContent = absentCount > 0 ? "Відсутні (" + absentCount + ")" : "Відсутні";
+        panel.className = isAbsentPanelOpen ? "manage-staff-panel open" : "manage-staff-panel";
+
+        if (hint) {
+          hint.textContent = "Доступно: " + getAvailableStaff().length + " з " + db.staff.length + " (відсутніх виключено з вибору)";
+        }
+
+        if (!isAbsentPanelOpen) return;
+
+        grid.innerHTML = "";
+        db.staff.forEach(function (p) {
+          var checked = isAbsent(p.id);
+          var lbl = document.createElement("label");
+          lbl.className = "absent-item" + (checked ? " is-absent" : "");
+
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = checked;
+          cb.onchange = function () {
+            var idNum = Number(p.id);
+            if (cb.checked) {
+              if (db.absentIds.indexOf(idNum) === -1) db.absentIds.push(idNum);
+              pruneAbsentFromAssignments();
+            } else {
+              db.absentIds = db.absentIds.filter(function (x) { return Number(x) !== idNum; });
+            }
+            save();
+            renderAbsentPanel();
+            renderAssign();
+            renderDistTable();
+            updateStats();
+          };
+
+          var span = document.createElement("span");
+          span.textContent = p.name;
+
+          lbl.appendChild(cb);
+          lbl.appendChild(span);
+          grid.appendChild(lbl);
+        });
+      }
+
+      function renderWorkersTable() {
+        var wrap = document.getElementById("workersTableWrap");
+        if (!wrap) return;
+
+        if (!db.staff.length) {
+          wrap.innerHTML = '<div class="empty-msg">Список операторів порожній.</div>';
+          return;
+        }
+
+        var table = document.createElement("table");
+        table.className = "dist-table workers-table";
+
+        var thead = document.createElement("thead");
+        var headTr = document.createElement("tr");
+        var thNum = document.createElement("th");
+        thNum.className = "num-col";
+        thNum.textContent = "№";
+        var thName = document.createElement("th");
+        thName.textContent = "Прізвище Ім'я";
+        var thCode = document.createElement("th");
+        thCode.textContent = "Персональний";
+        var thAct = document.createElement("th");
+        thAct.textContent = "";
+        headTr.appendChild(thNum);
+        headTr.appendChild(thName);
+        headTr.appendChild(thCode);
+        headTr.appendChild(thAct);
+        thead.appendChild(headTr);
+        table.appendChild(thead);
+
+        var tbody = document.createElement("tbody");
+        db.staff.forEach(function (p, index) {
+          var tr = document.createElement("tr");
+
+          var tdNum = document.createElement("td");
+          tdNum.className = "num-col";
+          tdNum.textContent = String(index + 1);
+
+          var tdName = document.createElement("td");
+          tdName.textContent = p.name;
+
+          var tdCode = document.createElement("td");
+          var codeInp = document.createElement("input");
+          codeInp.type = "text";
+          codeInp.className = "weekend-code-input";
+          codeInp.style.width = "100%";
+          codeInp.style.maxWidth = "110px";
+          codeInp.value = p.code || "";
+          codeInp.placeholder = "№";
+          codeInp.oninput = function () {
+            p.code = this.value;
+            save();
+            renderWeekendList();
+            if (isWeekendTableOpen) {
+              renderWeekendTable();
+            }
+            renderOtherSelectedTable();
+          };
+          tdCode.appendChild(codeInp);
+
+          var tdDel = document.createElement("td");
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger btn-mini";
+          delBtn.textContent = "×";
+          delBtn.title = "Видалити оператора";
+          delBtn.onclick = function () {
+            deleteStaffMember(p.id);
+          };
+          tdDel.appendChild(delBtn);
+
+          tr.appendChild(tdNum);
+          tr.appendChild(tdName);
+          tr.appendChild(tdCode);
+          tr.appendChild(tdDel);
+          tbody.appendChild(tr);
+        });
+
+        table.appendChild(tbody);
+        wrap.innerHTML = "";
+        wrap.appendChild(table);
+      }
+
+      function getSelectedOtherRows() {
+        var rows = [];
+        db.staff.forEach(function (p) {
+          var choice = db.otherSelections[p.id];
+          if (choice && db.otherOptions.indexOf(choice) !== -1) {
+            rows.push({
+              id: p.id,
+              name: p.name,
+              code: p.code || "",
+              choice: choice
+            });
+          }
+        });
+        return rows;
+      }
+
+      function updateStats() {
+        document.getElementById("statEq").textContent = String(db.selected.length);
+        document.getElementById("statAvailable").textContent = String(getAvailableStaff().length);
+        var validWeekend = db.weekendIds.filter(function (id) { return Boolean(getPerson(id)); });
+        document.getElementById("statWeekend").textContent = String(validWeekend.length);
+        document.getElementById("statWorkers").textContent = String(db.staff.length);
+      }
+
+      function switchTab(tabId) {
+        var tabMap = [
+          { btn: "tabBtnDist", pane: "tab-dist" },
+          { btn: "tabBtnWeekend", pane: "tab-weekend" },
+          { btn: "tabBtnOther", pane: "tab-other" },
+          { btn: "tabBtnWorkers", pane: "tab-workers" }
+        ];
+        for (var i = 0; i < tabMap.length; i++) {
+          var isTarget = tabMap[i].pane === tabId;
+          var btnEl = document.getElementById(tabMap[i].btn);
+          var paneEl = document.getElementById(tabMap[i].pane);
+          if (btnEl) btnEl.className = isTarget ? "tab-btn active" : "tab-btn";
+          if (paneEl) paneEl.className = isTarget ? "tab-pane active" : "tab-pane";
+        }
+      }
+
+      document.getElementById("tabBtnDist").onclick = function () { switchTab("tab-dist"); };
+      document.getElementById("tabBtnWeekend").onclick = function () { switchTab("tab-weekend"); };
+      document.getElementById("tabBtnOther").onclick = function () { switchTab("tab-other"); };
+      document.getElementById("tabBtnWorkers").onclick = function () { switchTab("tab-workers"); };
+
+      document.getElementById("btnToggleTheme").onclick = function () {
+        db.theme = db.theme === "light" ? "dark" : "light";
+        applyTheme();
+        save();
+        toast(db.theme === "light" ? "Увімкнено денну тему" : "Увімкнено нічну тему");
+      };
+
+      function toggleEquipmentSelection(code) {
+        if (db.selected.indexOf(code) !== -1) {
+          db.selected = db.selected.filter(function (x) { return x !== code; });
+          if (openPickerEq === code) openPickerEq = null;
+        } else {
+          db.selected.push(code);
+          sortSelectedEquipment();
+        }
+        save();
+        renderAll();
+      }
+
+      function createEquipmentTile(code) {
+        var isSelected = db.selected.indexOf(code) !== -1;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tile" + (isSelected ? " selected" : "");
+        btn.textContent = code;
+        btn.onclick = function () {
+          toggleEquipmentSelection(code);
+        };
+        return btn;
+      }
+
+      function renderTiles() {
+        var grid = document.getElementById("tilesGrid");
+        grid.innerHTML = "";
+
+        var manBtn = document.createElement("button");
+        manBtn.type = "button";
+        manBtn.className = "tile man-toggle-tile" + (isManDrawerOpen ? " active" : "");
+        manBtn.title = "Показати / сховати обладнання MAN";
+        manBtn.textContent = "MAN";
+        manBtn.onclick = function () {
+          isManDrawerOpen = !isManDrawerOpen;
+          renderTiles();
+          renderManDrawer();
+        };
+
+        var idx704 = db.equipment.indexOf("704");
+        var manInserted = false;
+
+        db.equipment.forEach(function (code, idx) {
+          if (MAN_EQUIPMENT.indexOf(code) !== -1) return;
+          grid.appendChild(createEquipmentTile(code));
+          if (idx === idx704) {
+            grid.appendChild(manBtn);
+            manInserted = true;
+          }
+        });
+
+        if (!manInserted) {
+          grid.appendChild(manBtn);
+        }
+
+        var addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "tile add-tile";
+        addBtn.title = "Додати обладнання";
+        addBtn.textContent = "+";
+        addBtn.onclick = function () {
+          var form = document.getElementById("addEqForm");
+          var willOpen = form.className.indexOf("open") === -1;
+          form.className = willOpen ? "inline-add open" : "inline-add";
+          if (willOpen) {
+            document.getElementById("newEqInput").focus();
+          }
+        };
+        grid.appendChild(addBtn);
+      }
+
+      function renderManDrawer() {
+        var drawer = document.getElementById("manDrawer");
+        var grid = document.getElementById("manTilesGrid");
+        if (!drawer || !grid) return;
+
+        drawer.className = isManDrawerOpen ? "man-drawer open" : "man-drawer";
+        if (!isManDrawerOpen) return;
+
+        grid.innerHTML = "";
+        MAN_EQUIPMENT.forEach(function (code) {
+          grid.appendChild(createEquipmentTile(code));
+        });
+      }
+
+      function renderAssign() {
+        var list = document.getElementById("assignList");
+        list.innerHTML = "";
+
+        if (db.selected.length === 0) {
+          list.innerHTML = '<div class="empty-msg">Обери обладнання вище, щоб розподілити людей.</div>';
+          return;
+        }
+
+        var availableStaff = getAvailableStaff();
+
+        var usageCount = {};
+        db.selected.forEach(function (eq) {
+          var sid = db.assignments[eq];
+          if (!sid || isAbsent(sid)) return;
+          usageCount[sid] = (usageCount[sid] || 0) + 1;
+        });
+
+        db.selected.forEach(function (eq, rowIndex) {
+          var rawSid = db.assignments[eq] ? Number(db.assignments[eq]) : "";
+          var currentPerson = (rawSid && !isAbsent(rawSid)) ? getPerson(rawSid) : null;
+          var isOpen = openPickerEq === eq;
+
+          var item = document.createElement("div");
+          item.className = "assign-item";
+
+          var row = document.createElement("div");
+          row.className = "assign-row";
+
+          var numEl = document.createElement("div");
+          numEl.className = "assign-num";
+          numEl.textContent = String(rowIndex + 1);
+
+          var codeEl = document.createElement("div");
+          codeEl.className = "eq-code";
+          codeEl.textContent = eq;
+
+          var trigger = document.createElement("button");
+          trigger.type = "button";
+          trigger.className = "picker-trigger" + (currentPerson ? " has-person" : "");
+
+          var labelSpan = document.createElement("span");
+          labelSpan.textContent = currentPerson ? currentPerson.name : "Обрати оператора";
+
+          var arrowSpan = document.createElement("span");
+          arrowSpan.className = "picker-arrow";
+          arrowSpan.textContent = isOpen ? "▲" : "▼";
+
+          trigger.appendChild(labelSpan);
+          trigger.appendChild(arrowSpan);
+
+          trigger.onclick = function () {
+            openPickerEq = openPickerEq === eq ? null : eq;
+            renderAssign();
+          };
+
+          var clr = document.createElement("button");
+          clr.type = "button";
+          clr.className = "btn btn-mini";
+          clr.textContent = "×";
+          clr.title = "Зняти";
+          clr.disabled = !currentPerson;
+          clr.onclick = function () {
+            delete db.assignments[eq];
+            save();
+            renderAll();
+          };
+
+          row.appendChild(numEl);
+          row.appendChild(codeEl);
+          row.appendChild(trigger);
+          row.appendChild(clr);
+          item.appendChild(row);
+
+          var panel = document.createElement("div");
+          panel.className = "picker-panel" + (isOpen ? " open" : "");
+
+          if (!availableStaff.length) {
+            panel.innerHTML = '<div class="empty-msg">Усі оператори позначені як відсутні.</div>';
+          } else {
+            var grid = document.createElement("div");
+            grid.className = "picker-grid";
+
+            availableStaff.forEach(function (p) {
+              var isBusy = (usageCount[p.id] || 0) > 0;
+              var isCurrent = currentPerson && Number(p.id) === Number(currentPerson.id);
+
+              var chip = document.createElement("button");
+              chip.type = "button";
+              chip.className = "person-chip" +
+                (isBusy ? " is-busy" : "") +
+                (isCurrent ? " is-current" : "");
+              chip.textContent = p.name;
+              chip.title = p.name;
+
+              chip.onclick = function () {
+                db.assignments[eq] = Number(p.id);
+                openPickerEq = null;
+                save();
+                renderAll();
+              };
+
+              grid.appendChild(chip);
+            });
+
+            panel.appendChild(grid);
+          }
+
+          item.appendChild(panel);
+          list.appendChild(item);
+        });
+      }
+
+      function renderDistTable() {
+        var wrap = document.getElementById("distTableWrap");
+        var btnShow = document.getElementById("btnShowDistTable");
+
+        if (!isDistTableOpen) {
+          wrap.className = "table-wrap";
+          wrap.innerHTML = "";
+          btnShow.textContent = "Показати таблицю";
+          return;
+        }
+
+        btnShow.textContent = "Сховати таблицю";
+        wrap.className = "table-wrap open";
+
+        if (!db.selected.length) {
+          wrap.innerHTML = '<div class="empty-msg">Не обрано обладнання.</div>';
+          return;
+        }
+
+        var headingText = (document.getElementById("distTitleInput").value || "").trim();
+        var frag = document.createDocumentFragment();
+
+        if (headingText) {
+          var hDiv = document.createElement("div");
+          hDiv.className = "custom-table-heading";
+          hDiv.textContent = headingText;
+          frag.appendChild(hDiv);
+        }
+
+        var table = document.createElement("table");
+        table.className = "dist-table eq-table";
+
+        var thead = document.createElement("thead");
+        var headTr = document.createElement("tr");
+        var thNum = document.createElement("th");
+        thNum.className = "num-col";
+        thNum.textContent = "№";
+        var th1 = document.createElement("th");
+        th1.textContent = "Обладнання";
+        var th2 = document.createElement("th");
+        th2.textContent = "Оператор";
+        headTr.appendChild(thNum);
+        headTr.appendChild(th1);
+        headTr.appendChild(th2);
+        thead.appendChild(headTr);
+        table.appendChild(thead);
+
+        var tbody = document.createElement("tbody");
+        db.selected.forEach(function (eq, index) {
+          var sid = db.assignments[eq];
+          var p = (sid && !isAbsent(sid)) ? getPerson(sid) : null;
+          var tr = document.createElement("tr");
+          var tdNum = document.createElement("td");
+          tdNum.className = "num-col";
+          tdNum.textContent = String(index + 1);
+          var td1 = document.createElement("td");
+          td1.textContent = eq;
+          var td2 = document.createElement("td");
+          td2.textContent = p ? p.name : "";
+          tr.appendChild(tdNum);
+          tr.appendChild(td1);
+          tr.appendChild(td2);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+
+        frag.appendChild(table);
+        wrap.innerHTML = "";
+        wrap.appendChild(frag);
+      }
+
+      function getDistExportPayload() {
+        var titleText = (document.getElementById("distTitleInput").value || "").trim();
+        var rows = db.selected.map(function (eq, index) {
+          var sid = db.assignments[eq];
+          var p = (sid && !isAbsent(sid)) ? getPerson(sid) : null;
+          return [String(index + 1), eq, p ? p.name : ""];
+        });
+        return {
+          title: titleText,
+          headers: ["№", "Обладнання", "Оператор"],
+          colWidths: [64, 135, 310],
+          rows: rows
+        };
+      }
+
+      function downloadDistImage() {
+        if (!db.selected.length) {
+          toast("Спочатку оберіть обладнання");
+          return;
+        }
+        var p = getDistExportPayload();
+        var canvas = buildTableCanvas(p.title, p.headers, p.colWidths, p.rows, true);
+        triggerImageDownload(canvas, "rozpodil.png");
+      }
+
+      function renderWeekendList() {
+        var container = document.getElementById("weekendList");
+        container.innerHTML = "";
+
+        db.staff.forEach(function (p) {
+          var checked = db.weekendIds.indexOf(Number(p.id)) !== -1;
+
+          var wrapRow = document.createElement("div");
+          wrapRow.className = "weekend-item" + (checked ? " checked" : "");
+
+          var left = document.createElement("label");
+          left.className = "weekend-left";
+
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = checked;
+
+          var nameSpan = document.createElement("span");
+          nameSpan.className = "weekend-name";
+          nameSpan.textContent = p.name;
+
+          left.appendChild(cb);
+          left.appendChild(nameSpan);
+
+          var codeInput = document.createElement("input");
+          codeInput.type = "text";
+          codeInput.className = "weekend-code-input";
+          codeInput.value = p.code || "";
+          codeInput.placeholder = "№";
+          codeInput.title = "Персональний номер";
+
+          cb.onchange = function () {
+            var idNum = Number(p.id);
+            if (cb.checked) {
+              if (db.weekendIds.indexOf(idNum) === -1) db.weekendIds.push(idNum);
+            } else {
+              db.weekendIds = db.weekendIds.filter(function (x) { return Number(x) !== idNum; });
+            }
+            save();
+            renderWeekendList();
+            renderWeekendTable();
+            updateStats();
+          };
+
+          codeInput.oninput = function () {
+            p.code = this.value;
+            save();
+            renderWorkersTable();
+            if (isWeekendTableOpen) {
+              renderWeekendTable();
+            }
+            renderOtherSelectedTable();
+          };
+
+          wrapRow.appendChild(left);
+          wrapRow.appendChild(codeInput);
+          container.appendChild(wrapRow);
+        });
+      }
+
+      function getWeekendSelectedPeople() {
+        var list = [];
+        db.staff.forEach(function (p) {
+          if (db.weekendIds.indexOf(Number(p.id)) !== -1) {
+            list.push(p);
+          }
+        });
+        return list;
+      }
+
+      function renderWeekendTable() {
+        var wrap = document.getElementById("weekendTableWrap");
+        var btnShow = document.getElementById("btnShowWeekendTable");
+
+        if (!isWeekendTableOpen) {
+          wrap.className = "table-wrap";
+          wrap.innerHTML = "";
+          btnShow.textContent = "Показати таблицю";
+          return;
+        }
+
+        btnShow.textContent = "Сховати таблицю";
+        wrap.className = "table-wrap open";
+
+        var people = getWeekendSelectedPeople();
+        if (!people.length) {
+          wrap.innerHTML = '<div class="empty-msg">Позначте операторів, які виходять у вихідні.</div>';
+          return;
+        }
+
+        var headingText = (document.getElementById("weekendTitleInput").value || "").trim();
+        var frag = document.createDocumentFragment();
+
+        if (headingText) {
+          var hDiv = document.createElement("div");
+          hDiv.className = "custom-table-heading";
+          hDiv.textContent = headingText;
+          frag.appendChild(hDiv);
+        }
+
+        var table = document.createElement("table");
+        table.className = "dist-table wk-table";
+
+        var thead = document.createElement("thead");
+        var headTr = document.createElement("tr");
+        var thNum = document.createElement("th");
+        thNum.className = "num-col";
+        thNum.textContent = "№";
+        var th1 = document.createElement("th");
+        th1.textContent = "Прізвище Ім'я";
+        var th2 = document.createElement("th");
+        th2.textContent = "Персональний";
+        headTr.appendChild(thNum);
+        headTr.appendChild(th1);
+        headTr.appendChild(th2);
+        thead.appendChild(headTr);
+        table.appendChild(thead);
+
+        var tbody = document.createElement("tbody");
+        people.forEach(function (p, index) {
+          var tr = document.createElement("tr");
+          var tdNum = document.createElement("td");
+          tdNum.className = "num-col";
+          tdNum.textContent = String(index + 1);
+          var td1 = document.createElement("td");
+          td1.textContent = p.name;
+          var td2 = document.createElement("td");
+          td2.textContent = p.code || "";
+          tr.appendChild(tdNum);
+          tr.appendChild(td1);
+          tr.appendChild(td2);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+
+        frag.appendChild(table);
+        wrap.innerHTML = "";
+        wrap.appendChild(frag);
+      }
+
+      function getWeekendExportPayload(people) {
+        var titleText = (document.getElementById("weekendTitleInput").value || "").trim();
+        var rows = people.map(function (p, index) {
+          return [String(index + 1), p.name, p.code || ""];
+        });
+        return {
+          title: titleText,
+          headers: ["№", "Прізвище Ім'я", "Персональний"],
+          colWidths: [64, 310, 155],
+          rows: rows
+        };
+      }
+
+      function downloadWeekendImage() {
+        var people = getWeekendSelectedPeople();
+        if (!people.length) {
+          toast("Позначте операторів для вихідних");
+          return;
+        }
+        var p = getWeekendExportPayload(people);
+        var canvas = buildTableCanvas(p.title, p.headers, p.colWidths, p.rows, true);
+        triggerImageDownload(canvas, "robota-v-vykhidni.png");
+      }
+
+      function renderOtherOptionsBar() {
+        var bar = document.getElementById("otherOptionsBar");
+        bar.innerHTML = "";
+
+        if (!db.otherOptions.length) {
+          bar.innerHTML = '<div class="empty-msg" style="width:100%;">Опцій ще немає. Додайте потрібні варіанти нижче.</div>';
+          return;
+        }
+
+        db.otherOptions.forEach(function (opt) {
+          var tag = document.createElement("span");
+          tag.className = "opt-tag";
+
+          var label = document.createElement("span");
+          label.textContent = opt;
+
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.textContent = "×";
+          delBtn.title = "Видалити опцію";
+          delBtn.onclick = function () {
+            db.otherOptions = db.otherOptions.filter(function (x) { return x !== opt; });
+            Object.keys(db.otherSelections).forEach(function (key) {
+              if (db.otherSelections[key] === opt) {
+                delete db.otherSelections[key];
+              }
+            });
+            save();
+            renderOtherAll();
+          };
+
+          tag.appendChild(label);
+          tag.appendChild(delBtn);
+          bar.appendChild(tag);
+        });
+      }
+
+      function renderOtherAllTable() {
+        var wrap = document.getElementById("otherAllTableWrap");
+        var table = document.createElement("table");
+        table.className = "dist-table other-all-table";
+
+        var thead = document.createElement("thead");
+        var headTr = document.createElement("tr");
+        var th1 = document.createElement("th");
+        th1.textContent = "Прізвище Ім'я";
+        var th2 = document.createElement("th");
+        th2.textContent = "Вибір";
+        headTr.appendChild(th1);
+        headTr.appendChild(th2);
+        thead.appendChild(headTr);
+        table.appendChild(thead);
+
+        var tbody = document.createElement("tbody");
+
+        db.staff.forEach(function (p) {
+          var currentChoice = db.otherSelections[p.id] || "";
+          if (currentChoice && db.otherOptions.indexOf(currentChoice) === -1) {
+            currentChoice = "";
+          }
+
+          var tr = document.createElement("tr");
+          var td1 = document.createElement("td");
+          td1.textContent = p.name;
+
+          var td2 = document.createElement("td");
+          var cellBox = document.createElement("div");
+          cellBox.className = "other-select-cell";
+
+          var sel = document.createElement("select");
+          sel.className = "other-select" + (currentChoice ? " has-choice" : "");
+
+          var emptyOpt = document.createElement("option");
+          emptyOpt.value = "";
+          emptyOpt.textContent = "— Не обрано —";
+          sel.appendChild(emptyOpt);
+
+          db.otherOptions.forEach(function (opt) {
+            var o = document.createElement("option");
+            o.value = opt;
+            o.textContent = opt;
+            if (opt === currentChoice) o.selected = true;
+            sel.appendChild(o);
+          });
+
+          sel.onchange = function () {
+            if (sel.value) {
+              db.otherSelections[p.id] = sel.value;
+            } else {
+              delete db.otherSelections[p.id];
+            }
+            save();
+            renderOtherAllTable();
+            renderOtherSelectedTable();
+            updateStats();
+          };
+
+          var clrBtn = document.createElement("button");
+          clrBtn.type = "button";
+          clrBtn.className = "btn btn-mini";
+          clrBtn.textContent = "×";
+          clrBtn.title = "Очистити вибір";
+          clrBtn.disabled = !currentChoice;
+          clrBtn.onclick = function () {
+            delete db.otherSelections[p.id];
+            save();
+            renderOtherAllTable();
+            renderOtherSelectedTable();
+            updateStats();
+          };
+
+          cellBox.appendChild(sel);
+          cellBox.appendChild(clrBtn);
+          td2.appendChild(cellBox);
+
+          tr.appendChild(td1);
+          tr.appendChild(td2);
+          tbody.appendChild(tr);
+        });
+
+        table.appendChild(tbody);
+        wrap.innerHTML = "";
+        wrap.appendChild(table);
+      }
+
+      function renderOtherSelectedTable() {
+        var wrap = document.getElementById("otherSelectedTableWrap");
+        var rows = getSelectedOtherRows();
+
+        if (!rows.length) {
+          wrap.innerHTML = '<div class="empty-msg">Оберіть значення у 2-й колонці таблиці вище, щоб сформувати список.</div>';
+          return;
+        }
+
+        var headingText = (document.getElementById("otherTitleInput").value || "").trim();
+        var frag = document.createDocumentFragment();
+
+        if (headingText) {
+          var hDiv = document.createElement("div");
+          hDiv.className = "custom-table-heading";
+          hDiv.textContent = headingText;
+          frag.appendChild(hDiv);
+        }
+
+        var table = document.createElement("table");
+        table.className = "dist-table other-sel-table";
+
+        var thead = document.createElement("thead");
+        var headTr = document.createElement("tr");
+        var thNum = document.createElement("th");
+        thNum.className = "num-col";
+        thNum.textContent = "№";
+        var th1 = document.createElement("th");
+        th1.textContent = "Прізвище Ім'я";
+        var th2 = document.createElement("th");
+        th2.textContent = "Персональний";
+        var th3 = document.createElement("th");
+        th3.textContent = "Вибір";
+        headTr.appendChild(thNum);
+        headTr.appendChild(th1);
+        headTr.appendChild(th2);
+        headTr.appendChild(th3);
+        thead.appendChild(headTr);
+        table.appendChild(thead);
+
+        var tbody = document.createElement("tbody");
+        rows.forEach(function (r, index) {
+          var tr = document.createElement("tr");
+          var tdNum = document.createElement("td");
+          tdNum.className = "num-col";
+          tdNum.textContent = String(index + 1);
+          var td1 = document.createElement("td");
+          td1.textContent = r.name;
+          var td2 = document.createElement("td");
+          td2.textContent = r.code;
+          var td3 = document.createElement("td");
+          td3.textContent = r.choice;
+          tr.appendChild(tdNum);
+          tr.appendChild(td1);
+          tr.appendChild(td2);
+          tr.appendChild(td3);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+
+        frag.appendChild(table);
+        wrap.innerHTML = "";
+        wrap.appendChild(frag);
+      }
+
+      function getOtherExportPayload(selectedRows) {
+        var titleText = (document.getElementById("otherTitleInput").value || "").trim();
+        var rows = selectedRows.map(function (r, index) {
+          return [String(index + 1), r.name, r.code, r.choice];
+        });
+        return {
+          title: titleText,
+          headers: ["№", "Прізвище Ім'я", "Персональний", "Вибір"],
+          colWidths: [64, 275, 135, 135],
+          rows: rows
+        };
+      }
+
+      function downloadOtherImage() {
+        var selectedRows = getSelectedOtherRows();
+        if (!selectedRows.length) {
+          toast("Немає операторів з обраним значенням");
+          return;
+        }
+        var p = getOtherExportPayload(selectedRows);
+        var canvas = buildTableCanvas(p.title, p.headers, p.colWidths, p.rows, true);
+        triggerImageDownload(canvas, "inshe.png");
+      }
+
+      function renderOtherAll() {
+        renderOtherOptionsBar();
+        renderOtherAllTable();
+        renderOtherSelectedTable();
+        updateStats();
+      }
+
+      function saveBase64PngToAndroid(base64Data, filename, onSuccess, onError) {
+        var cap = window.Capacitor;
+        var fs = cap && cap.Plugins ? cap.Plugins.Filesystem : null;
+
+        if (!fs || typeof fs.writeFile !== "function") {
+          if (onError) onError(new Error("Filesystem plugin unavailable"));
+          return;
+        }
+
+        var directory = (fs.Directory && fs.Directory.Documents) ? fs.Directory.Documents : "DOCUMENTS";
+
+        fs.writeFile({
+          path: filename,
+          data: base64Data,
+          directory: directory,
+          recursive: true
+        }).then(function (res) {
+          if (onSuccess) onSuccess(res);
+        }).catch(function (err) {
+          if (onError) onError(err);
+        });
+      }
+
+      function triggerImageDownload(canvas, filename) {
+        try {
+          var dataUrl = canvas.toDataURL("image/png");
+          var parts = dataUrl.split(",");
+          var base64Data = parts.length > 1 ? parts[1] : "";
+
+          if (!base64Data) {
+            toast("Не вдалося сформувати картинку");
+            return;
+          }
+
+          if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+            saveBase64PngToAndroid(
+              base64Data,
+              filename,
+              function () {
+                toast("Збережено у Документи: " + filename);
+              },
+              function () {
+                toast("Помилка збереження файлу");
+              }
+            );
+            return;
+          }
+
+          var link = document.createElement("a");
+          link.href = dataUrl;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          toast("PNG-таблицю сформовано");
+        } catch (err) {
+          toast("Не вдалося сформувати картинку");
+        }
+      }
+
+      function buildTableCanvas(titleText, headers, colWidths, rows, blackAndWhite) {
+        var scale = 2;
+        var pad = 16;
+        var titleHeight = titleText ? 38 : 0;
+        var tableW = colWidths.reduce(function (sum, w) { return sum + w; }, 0);
+        var rowH = 42;
+        var totalRows = rows.length + 1;
+        var canvasW = tableW + pad * 2;
+        var canvasH = pad * 2 + titleHeight + totalRows * rowH;
+
+        var canvas = document.createElement("canvas");
+        canvas.width = canvasW * scale;
+        canvas.height = canvasH * scale;
+        var ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        var bgPage = blackAndWhite ? "#ffffff" : "#171c20";
+        var bgHead = blackAndWhite ? "#ededed" : "#2a3339";
+        var bgRowEven = blackAndWhite ? "#ffffff" : "#1b2126";
+        var bgRowOdd = blackAndWhite ? "#f9f9f9" : "#20272c";
+        var lineColor = blackAndWhite ? "#000000" : "#3B444B";
+        var titleColor = blackAndWhite ? "#000000" : "#c9b2f0";
+        var headTextColor = blackAndWhite ? "#000000" : "#FBCEB1";
+
+        ctx.fillStyle = bgPage;
+        ctx.fillRect(0, 0, canvasW, canvasH);
+
+        ctx.textBaseline = "middle";
+
+        if (titleText) {
+          ctx.fillStyle = titleColor;
+          ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(titleText, pad + tableW / 2, pad + 15);
+        }
+
+        var tableTop = pad + titleHeight;
+
+        ctx.fillStyle = bgHead;
+        ctx.fillRect(pad, tableTop, tableW, rowH);
+
+        for (var rIdx = 0; rIdx < rows.length; rIdx++) {
+          ctx.fillStyle = rIdx % 2 === 0 ? bgRowEven : bgRowOdd;
+          ctx.fillRect(pad, tableTop + (rIdx + 1) * rowH, tableW, rowH);
+        }
+
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = blackAndWhite ? 1.2 : 1;
+
+        for (var i = 0; i <= totalRows; i++) {
+          var y = Math.round(tableTop + i * rowH) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(pad, y);
+          ctx.lineTo(pad + tableW, y);
+          ctx.stroke();
+        }
+
+        var colOffsets = [pad];
+        var accX = pad;
+        for (var c = 0; c < colWidths.length; c++) {
+          accX += colWidths[c];
+          colOffsets.push(accX);
+        }
+
+        colOffsets.forEach(function (x) {
+          var lineX = Math.round(x) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(lineX, tableTop);
+          ctx.lineTo(lineX, tableTop + totalRows * rowH);
+          ctx.stroke();
+        });
+
+        var cellPadX = 12;
+
+        ctx.fillStyle = headTextColor;
+        ctx.font = "700 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+        ctx.textAlign = "center";
+        headers.forEach(function (hText, hIdx) {
+          var colCenterX = colOffsets[hIdx] + colWidths[hIdx] / 2;
+          ctx.fillText(String(hText), colCenterX, tableTop + rowH / 2);
+        });
+
+        rows.forEach(function (r, idx) {
+          var rTop = tableTop + (idx + 1) * rowH;
+          var midY = rTop + rowH / 2;
+
+          for (var k = 0; k < headers.length; k++) {
+            var isNumCol = String(headers[0]) === "№" && k === 0;
+            if (blackAndWhite) {
+              ctx.fillStyle = "#000000";
+            } else {
+              ctx.fillStyle = isNumCol ? "#a6b3ba" : (k === 1 || (!isNumCol && k === 0) ? "#f2d8c7" : "#F0DC82");
+            }
+            ctx.font = isNumCol ? "600 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif"
+              : (k === 1 || (!isNumCol && k === 0) ? "600 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif"
+              : "400 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif");
+            ctx.textAlign = isNumCol ? "center" : "left";
+            var drawX = isNumCol ? (colOffsets[k] + colWidths[k] / 2) : (colOffsets[k] + cellPadX);
+            ctx.fillText(String(r[k] !== undefined ? r[k] : ""), drawX, midY);
+          }
+        });
+
+        return canvas;
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderTiles();
+        renderManDrawer();
+        renderEqManagerGrid();
+        renderAbsentPanel();
+        renderWorkersTable();
+        renderAssign();
+        renderDistTable();
+        renderWeekendList();
+        renderWeekendTable();
+        renderOtherAll();
+        updateStats();
+      }
+
+      document.getElementById("btnAllEq").onclick = function () {
+        db.selected = db.equipment.slice();
+        sortSelectedEquipment();
+        save();
+        renderAll();
+      };
+
+      document.getElementById("btnNoneEq").onclick = function () {
+        db.selected = [];
+        openPickerEq = null;
+        save();
+        renderAll();
+      };
+
+      document.getElementById("btnManSelectAll").onclick = function () {
+        MAN_EQUIPMENT.forEach(function (code) {
+          if (db.selected.indexOf(code) === -1) {
+            db.selected.push(code);
+          }
+        });
+        sortSelectedEquipment();
+        save();
+        renderAll();
+      };
+
+      document.getElementById("btnManClear").onclick = function () {
+        db.selected = db.selected.filter(function (code) {
+          return MAN_EQUIPMENT.indexOf(code) === -1;
+        });
+        if (openPickerEq && MAN_EQUIPMENT.indexOf(openPickerEq) !== -1) {
+          openPickerEq = null;
+        }
+        save();
+        renderAll();
+      };
+
+      document.getElementById("btnToggleManageEq").onclick = function () {
+        var panel = document.getElementById("manageEqPanel");
+        var willOpen = panel.className.indexOf("open") === -1;
+        panel.className = willOpen ? "manage-staff-panel open" : "manage-staff-panel";
+      };
+
+      document.getElementById("btnResetDefaultEq").onclick = resetToBaseEquipment;
+
+      document.getElementById("btnToggleAbsent").onclick = function () {
+        isAbsentPanelOpen = !isAbsentPanelOpen;
+        renderAbsentPanel();
+      };
+
+      document.getElementById("btnClearAbsent").onclick = function () {
+        db.absentIds = [];
+        save();
+        renderAbsentPanel();
+        renderAssign();
+        renderDistTable();
+        updateStats();
+        toast("Усіх операторів повернуто до вибору");
+      };
+
+      document.getElementById("btnClearAssign").onclick = function () {
+        db.selected.forEach(function (eq) {
+          delete db.assignments[eq];
+        });
+        save();
+        renderAll();
+      };
+
+      document.getElementById("btnResetAll").onclick = function () {
+        db.selected = [];
+        db.assignments = {};
+        db.absentIds = [];
+        openPickerEq = null;
+        isDistTableOpen = false;
+        save();
+        renderAll();
+        toast("Очищено все");
+      };
+
+      document.getElementById("btnShowDistTable").onclick = function () {
+        isDistTableOpen = !isDistTableOpen;
+        renderDistTable();
+      };
+
+      document.getElementById("btnDownloadDistTable").onclick = downloadDistImage;
+
+      document.getElementById("distTitleInput").oninput = function () {
+        db.distTitle = this.value;
+        save();
+        if (isDistTableOpen) {
+          renderDistTable();
+        }
+      };
+
+      document.getElementById("btnShowWeekendTable").onclick = function () {
+        isWeekendTableOpen = !isWeekendTableOpen;
+        renderWeekendTable();
+      };
+
+      document.getElementById("btnDownloadWeekendTable").onclick = downloadWeekendImage;
+      document.getElementById("btnDownloadOtherTable").onclick = downloadOtherImage;
+
+      document.getElementById("weekendTitleInput").oninput = function () {
+        db.weekendTitle = this.value;
+        save();
+        if (isWeekendTableOpen) {
+          renderWeekendTable();
+        }
+      };
+
+      document.getElementById("otherTitleInput").oninput = function () {
+        db.otherTitle = this.value;
+        save();
+        renderOtherSelectedTable();
+      };
+
+      document.getElementById("btnWeekendSelectAll").onclick = function () {
+        db.weekendIds = db.staff.map(function (p) { return Number(p.id); });
+        save();
+        renderWeekendList();
+        renderWeekendTable();
+        updateStats();
+      };
+
+      document.getElementById("btnWeekendClear").onclick = function () {
+        db.weekendIds = [];
+        save();
+        renderWeekendList();
+        renderWeekendTable();
+        updateStats();
+      };
+
+      function addNewEquipment() {
+        var inp = document.getElementById("newEqInput");
+        var val = inp.value.trim();
+        if (!val) return;
+        if (db.equipment.indexOf(val) === -1 && MAN_EQUIPMENT.indexOf(val) === -1) {
+          db.equipment.push(val);
+        }
+        if (db.selected.indexOf(val) === -1) {
+          db.selected.push(val);
+          sortSelectedEquipment();
+        }
+        inp.value = "";
+        document.getElementById("addEqForm").className = "inline-add";
+        save();
+        renderAll();
+        toast("Додано " + val);
+      }
+
+      document.getElementById("btnSaveEq").onclick = addNewEquipment;
+      document.getElementById("newEqInput").onkeydown = function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addNewEquipment();
+        }
+      };
+
+      document.getElementById("btnToggleWeekendAdd").onclick = function () {
+        var form = document.getElementById("addWeekendPersonForm");
+        var willOpen = form.className.indexOf("open") === -1;
+        form.className = willOpen ? "inline-add open" : "inline-add";
+        if (willOpen) {
+          document.getElementById("wkPersonName").focus();
+        }
+      };
+
+      document.getElementById("btnResetDefaultStaffWorkers").onclick = resetToBaseStaff;
+
+      function createStaffMember(name, code) {
+        var maxId = 0;
+        for (var i = 0; i < db.staff.length; i++) {
+          var sid = Number(db.staff[i].id) || 0;
+          if (sid > maxId) maxId = sid;
+        }
+        var member = {
+          id: maxId + 1,
+          name: name,
+          code: code
+        };
+        db.staff.push(member);
+        return member;
+      }
+
+      function addWorkerPerson() {
+        var nameInp = document.getElementById("workerNameInput");
+        var codeInp = document.getElementById("workerCodeInput");
+        var name = nameInp.value.trim();
+        var code = codeInp.value.trim();
+        if (!name) return;
+
+        createStaffMember(name, code);
+        nameInp.value = "";
+        codeInp.value = "";
+        save();
+        renderAll();
+        toast("Додано " + name);
+      }
+
+      document.getElementById("btnAddWorker").onclick = addWorkerPerson;
+      document.getElementById("workerNameInput").onkeydown = function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addWorkerPerson();
+        }
+      };
+      document.getElementById("workerCodeInput").onkeydown = function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addWorkerPerson();
+        }
+      };
+
+      function addWeekendPerson() {
+        var nameInp = document.getElementById("wkPersonName");
+        var codeInp = document.getElementById("wkPersonCode");
+        var name = nameInp.value.trim();
+        var code = codeInp.value.trim();
+        if (!name) return;
+
+        var member = createStaffMember(name, code);
+        db.weekendIds.push(Number(member.id));
+        nameInp.value = "";
+        codeInp.value = "";
+        document.getElementById("addWeekendPersonForm").className = "inline-add";
+        save();
+        renderAll();
+        toast("Додано " + name);
+      }
+
+      document.getElementById("btnSaveWkPerson").onclick = addWeekendPerson;
+      document.getElementById("wkPersonName").onkeydown = function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addWeekendPerson();
+        }
+      };
+      document.getElementById("wkPersonCode").onkeydown = function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addWeekendPerson();
+        }
+      };
+
+      function addOtherOption() {
+        var inp = document.getElementById("newOtherOptionInput");
+        var val = inp.value.trim();
+        if (!val) return;
+        if (db.otherOptions.indexOf(val) === -1) {
+          db.otherOptions.push(val);
+        }
+        inp.value = "";
+        save();
+        renderOtherAll();
+        toast("Додано опцію: " + val);
+      }
+
+      document.getElementById("btnAddOtherOption").onclick = addOtherOption;
+      document.getElementById("newOtherOptionInput").onkeydown = function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addOtherOption();
+        }
+      };
+
+      document.getElementById("btnClearOtherSelections").onclick = function () {
+        db.otherSelections = {};
+        save();
+        renderOtherAll();
+        toast("Вибір у вкладці «Інше» очищено");
+      };
+
+      load();
+      pruneAbsentFromAssignments();
+      document.getElementById("distTitleInput").value = db.distTitle;
+      document.getElementById("weekendTitleInput").value = db.weekendTitle;
+      document.getElementById("otherTitleInput").value = db.otherTitle;
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
